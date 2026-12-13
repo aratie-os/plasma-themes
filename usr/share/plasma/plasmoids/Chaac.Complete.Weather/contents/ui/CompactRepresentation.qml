@@ -25,9 +25,6 @@ Item {
     property var hVerti: wrapper_vertical.implicitHeight
     property var heightReal: isVertical ? hVerti : root.height
 
-    Components.WeatherData {
-        id: weatherData
-    }
     MouseArea {
         id: compactMouseArea
         anchors.fill: parent

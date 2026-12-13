@@ -1,5 +1,5 @@
 function obtenerCoordenadas(callback) {
-    let url = "http://ip-api.com/json/?fields=lat,lon";
+    let url = "https://ipwho.is/?fields=success,latitude,longitude";
 
     let req = new XMLHttpRequest();
     req.open("GET", url, true);
@@ -9,8 +9,12 @@ function obtenerCoordenadas(callback) {
             if (req.status === 200) {
                 try {
                     let datos = JSON.parse(req.responseText);
-                    let latitud = datos.lat;
-                    let longitud = datos.lon;
+                    if (datos.success === false) {
+                        callback(null);
+                        return;
+                    }
+                    let latitud = datos.latitude;
+                    let longitud = datos.longitude;
                     let full = `${latitud}, ${longitud}`;
                     console.log(`Coordenadas obtenidas: ${full}`);
                     callback(full); // Devolver coordenadas completas

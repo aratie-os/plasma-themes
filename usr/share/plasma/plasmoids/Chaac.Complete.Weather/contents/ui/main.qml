@@ -3,6 +3,7 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import "components" as Components
 
 
 PlasmoidItem {
@@ -17,6 +18,11 @@ PlasmoidItem {
     property string temperatureUnit: plasmoid.configuration.temperatureUnit
     property string sizeFontConfg: plasmoid.configuration.sizeFontConfig
 
+
+  // One data source for both representations: each used to fetch on its own.
+  Components.WeatherData {
+    id: weatherData
+  }
 
   compactRepresentation: CompactRepresentation {
 

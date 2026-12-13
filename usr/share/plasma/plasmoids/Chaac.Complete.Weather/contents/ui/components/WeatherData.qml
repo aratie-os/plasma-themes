@@ -40,6 +40,10 @@ Item {
   property string forecastWeather: "0"
   //property string observer: datosweather + forecastWeather
   property int retrysCity: 0
+  // Offline, each lookup gives up after a few tries; the refresh timer tries again later.
+  property int retrysCoordinates: 0
+  property int retrysWeather: 0
+  readonly property int maxRetrys: 5
 
   property string oneIcon: asingicon(obtener(forecastWeather, 1))
   property string twoIcon: asingicon(obtener(forecastWeather, 2))
@@ -91,7 +95,6 @@ Item {
   property string textProbability: Traduc.rainProbabilityText(codeleng)
 
   property string completeCoordinates: ""
-  property string oldCompleteCoordinates: "1"
   property string latitudeIP: completeCoordinates.substring(0, (completeCoordinates.indexOf(' ')) - 1)
   property string longitudIP: completeCoordinates.substring(completeCoordinates.indexOf(' ') + 1)
 
@@ -128,8 +131,13 @@ Item {
   function getCoordinatesWithIp() {
     GeoCoordinates.obtenerCoordenadas(function(result) {
 
-        completeCoordinates = result;
-        retryCoordinate.start()
+        if (result) {
+          completeCoordinates = result;
+          retrysCoordinates = 0;
+        } else if (retrysCoordinates < maxRetrys) {
+          retrysCoordinates = retrysCoordinates + 1;
+          retryCoordinate.start();
+        }
     });
   }
 
@@ -139,8 +147,7 @@ Item {
       updateWeather(2);
       getCityFuncion();
     } else {
-      console.warn("Coordenadas inválidas, reintentando...");
-      retryCoordinate.start();
+      console.warn("Coordenadas inválidas");
     }
   }
 
@@ -161,7 +168,7 @@ Item {
     GetInfoApi.obtenerDatosClimaticos(latitude, longitud, day, currentTime, function(result) {
         datosweather = result;
         getForecastWeather()
-        retry.start()
+        retrysWeather = 0
     });
   }
 
@@ -276,7 +283,7 @@ Item {
       if (useCoordinatesIp === "true") {
         getCoordinatesWithIp();
       } else {
-        if (latitudeC === "0" || longitudC === "0") {
+        if (latitudeC === "0" || longitudeC === "0") {
           getCoordinatesWithIp();
         } else {
           getWeatherApi()
@@ -321,39 +328,19 @@ Item {
       }
     }
   }
-  Timer {
-    id: retry
-    interval: 5000
-    running: false
-    repeat: false
-    onTriggered: {
-      if (datosweather === "0") {
-        getWeatherApi();
-      }
-    }
-  }
-
+  // Open-Meteo updates its model hourly; the location is looked up again only when unknown.
   Timer {
     id: weatherupdate
-    interval: 900000
-    running: false
+    interval: 1800000
+    running: true
     repeat: true
     onTriggered: {
-      oldCompleteCoordinates = completeCoordinates
-      updateWeather(1);
-      veri.start()
-    }
-  }
-
-  Timer {
-    id: veri
-    interval: 4000
-    running: false
-    repeat: false
-    onTriggered: {
-     if (oldCompleteCoordinates === completeCoordinates) {
-       updateWeather(2)
-    }
+      retrysCoordinates = 0
+      if (latitude && longitud && latitude !== "0" && longitud !== "0") {
+        updateWeather(2)
+      } else {
+        updateWeather(1)
+      }
     }
   }
 

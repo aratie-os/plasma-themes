@@ -1,3 +1,15 @@
+mainuan-plasma-themes (2026.12.13) resolute; urgency=medium
+
+  * Chaac Weather: uma só fonte de dados para o ícone do painel e o popup
+    (antes eram duas, cada uma com seus temporizadores e pedidos de rede).
+  * Chaac Weather: a localização por IP usa o ipwho.is, que responde por
+    HTTPS sem chave; as tentativas param após 5 falhas em vez de repetir
+    sem fim, e o clima é atualizado a cada 30 minutos.
+  * Chaac Weather: corrige a longitude digitada à mão (longitudeC), que
+    era ignorada.
+
+ -- ruscher <rruscher@gmail.com>  Sun, 13 Dec 2026 21:00:00 -0300
+
 mainuan-plasma-themes (2026.11.19) resolute; urgency=medium
 
   * Laetum Control Center: o popup abre direto nas abas Controles e

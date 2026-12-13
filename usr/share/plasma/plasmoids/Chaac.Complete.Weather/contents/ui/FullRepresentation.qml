@@ -13,9 +13,6 @@ ColumnLayout {
     height: 420
 
 
-    Components.WeatherData {
-        id: weatherData
-    }
 
     ListModel {
         id: forecastModel
