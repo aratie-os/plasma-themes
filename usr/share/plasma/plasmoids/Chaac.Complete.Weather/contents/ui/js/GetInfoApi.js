@@ -29,7 +29,7 @@ function obtenerDatosClimaticos(latitud, longitud, fechaInicio, hours, callback)
                 callback(full);
             } else {
                 console.error(`Error en la solicitud: weathergeneral ${req.status}`);
-                //callback(`failed ${req.status}`)
+                callback(null);
             }
         }
     };

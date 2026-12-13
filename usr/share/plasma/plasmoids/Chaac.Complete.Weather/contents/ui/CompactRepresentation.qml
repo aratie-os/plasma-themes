@@ -6,7 +6,6 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 import org.kde.plasma.plasma5support as Plasma5Support
-import "components" as Components
 
 Item {
     id: iconAndTem
@@ -121,7 +120,7 @@ Item {
             Label {
                 id: textGrados_vertical
                 height: parent.height
-                text: weatherData.temperaturaActual
+                text: weatherData.currentTemperature
                 font.bold: boldfonts
                 font.pixelSize: fonssizes
                 color: PlasmaCore.Theme.textColor

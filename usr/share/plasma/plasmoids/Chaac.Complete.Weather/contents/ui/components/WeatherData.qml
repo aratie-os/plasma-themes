@@ -22,8 +22,6 @@ Item {
     }
   }
 
-  property bool active: Plasmoid.configuration.weatheCardActive
-  property bool isInExecution:  false
   property string useCoordinatesIp: plasmoid.configuration.useCoordinatesIp
   property string latitudeC: plasmoid.configuration.latitudeC
   property string longitudeC: plasmoid.configuration.longitudeC
@@ -34,16 +32,10 @@ Item {
 
   property var observerCoordenates: latitude + longitud
 
-  property int currentTime: Number(Qt.formatDateTime(new Date(), "h"))
-
   property string datosweather: "0"
   property string forecastWeather: "0"
   //property string observer: datosweather + forecastWeather
   property int retrysCity: 0
-  // Offline, each lookup gives up after a few tries; the refresh timer tries again later.
-  property int retrysCoordinates: 0
-  property int retrysWeather: 0
-  readonly property int maxRetrys: 5
 
   property string oneIcon: asingicon(obtener(forecastWeather, 1))
   property string twoIcon: asingicon(obtener(forecastWeather, 2))
@@ -67,9 +59,6 @@ Item {
   property int sixMin: fahrenheit(obtener(forecastWeather, 20))
   property int sevenMin: fahrenheit(obtener(forecastWeather, 21))
 
-  property string day: (Qt.formatDateTime(new Date(), "yyyy-MM-dd"))
-  property string therday: Qt.formatDateTime(new Date(new Date().getTime() + (numberOfDays * 24 * 60 * 60 * 1000)), "yyyy-MM-dd")
-  property int numberOfDays: 6
   property string currentTemperature: datosweather !== "0" ? fahrenheit(obtener(datosweather, 1)) : "?"
   property string codeleng: ((Qt.locale().name)[0] + (Qt.locale().name)[1])
   property string codeweather: obtener(datosweather, 4)
@@ -133,10 +122,9 @@ Item {
 
         if (result) {
           completeCoordinates = result;
-          retrysCoordinates = 0;
-        } else if (retrysCoordinates < maxRetrys) {
-          retrysCoordinates = retrysCoordinates + 1;
-          retryCoordinate.start();
+          retry.interval = retry.firstInterval;
+        } else {
+          scheduleRetry();
         }
     });
   }
@@ -164,19 +152,37 @@ Item {
     });
 }
 
+  // The day and hour are read per request: the widget outlives midnight and suspend.
   function getWeatherApi() {
-    GetInfoApi.obtenerDatosClimaticos(latitude, longitud, day, currentTime, function(result) {
+    const now = new Date();
+    const day = Qt.formatDateTime(now, "yyyy-MM-dd");
+    GetInfoApi.obtenerDatosClimaticos(latitude, longitud, day, now.getHours(), function(result) {
+        if (!result) {
+          scheduleRetry();
+          return;
+        }
         datosweather = result;
-        getForecastWeather()
-        retrysWeather = 0
+        getForecastWeather(now);
     });
   }
 
-  function getForecastWeather() {
-    GetModelWeather.GetForecastWeather(latitude, longitud, day, therday, function(result) {
+  function getForecastWeather(now) {
+    const day = Qt.formatDateTime(now, "yyyy-MM-dd");
+    const lastDay = Qt.formatDateTime(new Date(now.getTime() + 6 * 24 * 60 * 60 * 1000), "yyyy-MM-dd");
+    GetModelWeather.GetForecastWeather(latitude, longitud, day, lastDay, function(result) {
+      if (!result) {
+        scheduleRetry();
+        return;
+      }
       forecastWeather = result;
-      //retry.start()
+      retry.interval = retry.firstInterval;
     });
+  }
+
+  function scheduleRetry() {
+    if (!retry.running) {
+      retry.start();
+    }
   }
 
 
@@ -304,16 +310,15 @@ Item {
     }
   }
 
+  // Offline at login (Wi-Fi waiting for the keyring), retries back off from 5 s to 5 min.
   Timer {
-    id: retryCoordinate
-    interval: 5000
-    running: false
+    id: retry
+    readonly property int firstInterval: 5000
+    interval: firstInterval
     repeat: false
     onTriggered: {
-      if (completeCoordinates === "") {
-        getCoordinatesWithIp();
-      }
-
+      interval = Math.min(interval * 2, 300000);
+      weatherupdate.triggered();
     }
   }
   Timer {
@@ -335,7 +340,6 @@ Item {
     running: true
     repeat: true
     onTriggered: {
-      retrysCoordinates = 0
       if (latitude && longitud && latitude !== "0" && longitud !== "0") {
         updateWeather(2)
       } else {
@@ -345,12 +349,6 @@ Item {
   }
 
 
-  onUseCoordinatesIpChanged: {
-    if (active) {
-      console.log(active, "esto no deberia ejectutarse")
-      updateWeather(1);
-      isInExecution = true
-    }
-  }
+  onUseCoordinatesIpChanged: updateWeather(1)
 }
 

@@ -19,6 +19,7 @@ function GetForecastWeather(latitud, longitud, fechaInicio, fechaFin, callback) 
                  callback(full);
              } else {
                  console.error(`Error en la solicitud: ${req.status}`);
+                 callback(null);
              }
          }
      };

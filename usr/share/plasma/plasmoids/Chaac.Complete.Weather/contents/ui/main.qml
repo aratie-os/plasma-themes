@@ -19,10 +19,10 @@ PlasmoidItem {
     property string sizeFontConfg: plasmoid.configuration.sizeFontConfig
 
 
-  // One data source for both representations: each used to fetch on its own.
-  Components.WeatherData {
-    id: weatherData
-  }
+    // Shared by both representations, so the panel and the popup fetch once.
+    Components.WeatherData {
+        id: weatherData
+    }
 
   compactRepresentation: CompactRepresentation {
 

@@ -9,7 +9,7 @@ function obtenerCoordenadas(callback) {
             if (req.status === 200) {
                 try {
                     let datos = JSON.parse(req.responseText);
-                    if (datos.success === false) {
+                    if (datos.success === false || typeof datos.latitude !== "number" || typeof datos.longitude !== "number") {
                         callback(null);
                         return;
                     }

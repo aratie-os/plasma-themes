@@ -3,10 +3,13 @@ mainuan-plasma-themes (2026.12.13) resolute; urgency=medium
   * Chaac Weather: uma só fonte de dados para o ícone do painel e o popup
     (antes eram duas, cada uma com seus temporizadores e pedidos de rede).
   * Chaac Weather: a localização por IP usa o ipwho.is, que responde por
-    HTTPS sem chave; as tentativas param após 5 falhas em vez de repetir
-    sem fim, e o clima é atualizado a cada 30 minutos.
-  * Chaac Weather: corrige a longitude digitada à mão (longitudeC), que
-    era ignorada.
+    HTTPS sem chave. Sem rede, as novas tentativas se espaçam de 5 s até
+    5 min em vez de repetir a cada 5 s sem fim; o clima é atualizado a cada
+    30 minutos, com a data e a hora do momento do pedido.
+  * Chaac Weather: a previsão de 7 dias aparece já na primeira abertura do
+    popup; trocar para a localização por IP nas configurações vale na hora.
+  * Chaac Weather: corrige a longitude digitada à mão (longitudeC), que era
+    ignorada, e a temperatura no painel vertical, que ficava vazia.
 
  -- ruscher <rruscher@gmail.com>  Sun, 13 Dec 2026 21:00:00 -0300
 
