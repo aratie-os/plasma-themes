@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import "lib" as Lib
 import org.kde.plasma.plasmoid
-import "components" as Components
 import Qt5Compat.GraphicalEffects
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
@@ -13,9 +12,6 @@ ColumnLayout {
     height: 420
 
 
-    Components.WeatherData {
-        id: weatherData
-    }
 
     ListModel {
         id: forecastModel
@@ -74,10 +70,18 @@ ColumnLayout {
         }
     }
 
+    // Plasma builds the popup on first expand, usually after the data arrived.
     Component.onCompleted: {
-        weatherData.dataChanged.connect(() => {
-            Qt.callLater(updateForecastModel); // Asegura que la función se ejecute al final del ciclo de eventos
-        });
+        if (weatherData.forecastWeather.length > 3) {
+            updateForecastModel();
+        }
+    }
+
+    Connections {
+        target: weatherData
+        function onDataChanged() {
+            Qt.callLater(updateForecastModel);
+        }
     }
 
     Item {
